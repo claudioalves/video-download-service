@@ -2278,7 +2278,7 @@ interface JobStatusResponse {
 
 export default function Page() {
   const [url, setUrl] = useState('');
-  const [wholeVideo, setWholeVideo] = useState(true);
+  const [wholeVideo, setWholeVideo] = useState(false);
   const [startSeconds, setStartSeconds] = useState(0);
   const [endSeconds, setEndSeconds] = useState(0);
   const [mediaType, setMediaType] = useState<'video' | 'audio'>('video');
