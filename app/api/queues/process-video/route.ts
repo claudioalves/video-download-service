@@ -16,7 +16,7 @@ interface VideoJobMessage {
   formatId: string;
 }
 
-export const POST = handleCallback(async (message: VideoJobMessage) => {
+const callbackHandler = handleCallback(async (message: VideoJobMessage) => {
   const job = await getJob(message.jobId);
   if (!job || job.status === 'ready' || job.status === 'error') {
     return;
@@ -48,3 +48,7 @@ export const POST = handleCallback(async (message: VideoJobMessage) => {
     });
   }
 });
+
+export async function POST(request: Request) {
+  return callbackHandler(request);
+}
