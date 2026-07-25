@@ -34,8 +34,13 @@ describe('uploadPrivateFile', () => {
 
 describe('createDownloadUrl', () => {
   it('issues a signed token then presigns a url', async () => {
-    issueSignedToken.mockResolvedValue('signed-token');
-    presignUrl.mockReturnValue({ presignedUrl: 'https://blob.example/signed' });
+    const issuedToken = {
+      delegationToken: 'delegation-token',
+      clientSigningToken: 'client-signing-token',
+      validUntil: Date.now() + 60_000,
+    };
+    issueSignedToken.mockResolvedValue(issuedToken);
+    presignUrl.mockResolvedValue({ presignedUrl: 'https://blob.example/signed' });
 
     const url = await createDownloadUrl('jobs/1/output.mp4', 60_000);
 
@@ -43,7 +48,7 @@ describe('createDownloadUrl', () => {
       expect.objectContaining({ pathname: 'jobs/1/output.mp4', operations: ['get'] }),
     );
     expect(presignUrl).toHaveBeenCalledWith(
-      'signed-token',
+      issuedToken,
       expect.objectContaining({
         operation: 'get',
         pathname: 'jobs/1/output.mp4',

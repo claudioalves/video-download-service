@@ -20,7 +20,7 @@ export async function createDownloadUrl(pathname: string, validForMs: number): P
     operations: ['get'],
     validUntil,
   });
-  const { presignedUrl } = presignUrl(token, {
+  const { presignedUrl } = await presignUrl(token, {
     operation: 'get',
     pathname,
     access: 'private',
