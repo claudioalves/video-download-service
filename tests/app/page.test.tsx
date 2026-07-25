@@ -58,4 +58,20 @@ describe('Page', () => {
       expect.anything(),
     );
   });
+
+  it('resets the selected format when switching from vídeo to áudio', async () => {
+    const user = userEvent.setup();
+    render(<Page />);
+
+    await user.type(screen.getByLabelText(/link/i), 'https://youtube.com/watch?v=abc');
+    await user.tab();
+
+    const select = await screen.findByRole('combobox');
+    await user.selectOptions(select, 'video-720p');
+    expect(select).toHaveValue('video-720p');
+
+    await user.click(screen.getByRole('radio', { name: /áudio/i }));
+
+    expect(select).toHaveValue('');
+  });
 });

@@ -118,7 +118,10 @@ export default function Page() {
           name="mediaType"
           value="video"
           checked={mediaType === 'video'}
-          onChange={() => setMediaType('video')}
+          onChange={() => {
+            setMediaType('video');
+            setFormatId('');
+          }}
         />
         Vídeo
       </label>
@@ -128,7 +131,10 @@ export default function Page() {
           name="mediaType"
           value="audio"
           checked={mediaType === 'audio'}
-          onChange={() => setMediaType('audio')}
+          onChange={() => {
+            setMediaType('audio');
+            setFormatId('');
+          }}
         />
         Áudio
       </label>
