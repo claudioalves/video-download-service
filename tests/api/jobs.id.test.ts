@@ -62,4 +62,34 @@ describe('GET /api/jobs/:id', () => {
     expect(body.status).toBe('expired');
     expect(createDownloadUrl).not.toHaveBeenCalled();
   });
+
+  it('returns a generic 500 error and logs the real error when getJob throws', async () => {
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    getJob.mockRejectedValue(new Error('db connection lost'));
+
+    const response = await GET(new Request('https://example.com'), paramsFor('1'));
+    const body = await response.json();
+
+    expect(response.status).toBe(500);
+    expect(body).toEqual({ error: 'Não foi possível consultar o status do job.' });
+    expect(consoleErrorSpy).toHaveBeenCalled();
+
+    consoleErrorSpy.mockRestore();
+  });
+
+  it('returns a generic 500 error when createDownloadUrl throws', async () => {
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const expiresAt = new Date(Date.now() + 60_000).toISOString();
+    getJob.mockResolvedValue({ id: '1', status: 'ready', blobPathname: 'jobs/1/output.mp4', expiresAt });
+    createDownloadUrl.mockRejectedValue(new Error('blob signing failed'));
+
+    const response = await GET(new Request('https://example.com'), paramsFor('1'));
+    const body = await response.json();
+
+    expect(response.status).toBe(500);
+    expect(body).toEqual({ error: 'Não foi possível consultar o status do job.' });
+    expect(consoleErrorSpy).toHaveBeenCalled();
+
+    consoleErrorSpy.mockRestore();
+  });
 });
