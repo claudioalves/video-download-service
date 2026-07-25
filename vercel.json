@@ -1,0 +1,12 @@
+{
+  "functions": {
+    "app/api/queues/process-video/route.ts": {
+      "experimentalTriggers": [
+        { "type": "queue/v2beta", "topic": "video-jobs" }
+      ]
+    }
+  },
+  "crons": [
+    { "path": "/api/cron/cleanup", "schedule": "*/5 * * * *" }
+  ]
+}
