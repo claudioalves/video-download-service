@@ -20,7 +20,15 @@ export async function POST(request: Request) {
   let metadata;
   try {
     const sandbox = await createYtdlpSandbox();
-    metadata = await getVideoMetadata(sandbox, url);
+    try {
+      metadata = await getVideoMetadata(sandbox, url);
+    } finally {
+      try {
+        await sandbox.stop();
+      } catch (stopError) {
+        console.error('failed to stop sandbox', stopError);
+      }
+    }
   } catch (error) {
     console.error('info lookup failed', error);
     return Response.json({ error: 'Não conseguimos reconhecer esse link.' }, { status: 422 });
@@ -34,7 +42,7 @@ export async function POST(request: Request) {
   return Response.json({
     title: metadata.title,
     durationSeconds: metadata.durationSeconds,
-    videoFormats: VIDEO_FORMATS,
-    audioFormats: AUDIO_FORMATS,
+    videoFormats: VIDEO_FORMATS.map(({ id, label }) => ({ id, label })),
+    audioFormats: AUDIO_FORMATS.map(({ id, label }) => ({ id, label })),
   });
 }

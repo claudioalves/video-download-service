@@ -34,7 +34,8 @@ describe('POST /api/info', () => {
   });
 
   it('returns metadata and curated formats for a valid url under the cap', async () => {
-    createYtdlpSandbox.mockResolvedValue({});
+    const stop = vi.fn().mockResolvedValue(undefined);
+    createYtdlpSandbox.mockResolvedValue({ stop });
     getVideoMetadata.mockResolvedValue({ title: 'Cool Video', durationSeconds: 600 });
 
     const response = await POST(jsonRequest({ url: 'https://youtube.com/watch?v=abc' }));
@@ -44,10 +45,14 @@ describe('POST /api/info', () => {
     expect(body.durationSeconds).toBe(600);
     expect(body.videoFormats.length).toBeGreaterThan(0);
     expect(body.audioFormats.length).toBeGreaterThan(0);
+    for (const format of [...body.videoFormats, ...body.audioFormats]) {
+      expect(Object.keys(format).sort()).toEqual(['id', 'label']);
+    }
+    expect(stop).toHaveBeenCalled();
   });
 
   it('returns 422 when the video exceeds the duration cap', async () => {
-    createYtdlpSandbox.mockResolvedValue({});
+    createYtdlpSandbox.mockResolvedValue({ stop: vi.fn().mockResolvedValue(undefined) });
     getVideoMetadata.mockResolvedValue({ title: 'Long Video', durationSeconds: 999999 });
 
     const response = await POST(jsonRequest({ url: 'https://youtube.com/watch?v=abc' }));
@@ -57,7 +62,7 @@ describe('POST /api/info', () => {
   });
 
   it('returns 422 with a generic message when yt-dlp fails', async () => {
-    createYtdlpSandbox.mockResolvedValue({});
+    createYtdlpSandbox.mockResolvedValue({ stop: vi.fn().mockResolvedValue(undefined) });
     getVideoMetadata.mockRejectedValue(new Error('yt-dlp metadata lookup failed: Unsupported URL'));
 
     const response = await POST(jsonRequest({ url: 'https://example.com/not-a-video' }));

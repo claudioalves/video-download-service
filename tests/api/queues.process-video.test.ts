@@ -30,7 +30,7 @@ vi.mock('../../lib/db', () => ({ getJob, updateJobStatus }));
 
 beforeEach(async () => {
   vi.resetModules();
-  createYtdlpSandbox.mockReset().mockResolvedValue({});
+  createYtdlpSandbox.mockReset().mockResolvedValue({ stop: vi.fn().mockResolvedValue(undefined) });
   downloadMedia.mockReset();
   uploadPrivateFile.mockReset();
   getJob.mockReset();
@@ -68,6 +68,33 @@ describe('process-video queue consumer', () => {
       'ready',
       expect.objectContaining({ blobPathname: 'jobs/job-1/output.mp4' }),
     );
+  });
+
+  it('stops the sandbox after successful processing', async () => {
+    const stop = vi.fn().mockResolvedValue(undefined);
+    createYtdlpSandbox.mockResolvedValue({ stop });
+    getJob.mockResolvedValue({ id: 'job-1', status: 'queued' });
+    downloadMedia.mockResolvedValue({
+      buffer: Buffer.from('data'),
+      extension: 'mp4',
+      contentType: 'video/mp4',
+    });
+    uploadPrivateFile.mockResolvedValue('jobs/job-1/output.mp4');
+
+    await capturedHandler(message, { deliveryCount: 1 });
+
+    expect(stop).toHaveBeenCalled();
+  });
+
+  it('stops the sandbox even when processing fails', async () => {
+    const stop = vi.fn().mockResolvedValue(undefined);
+    createYtdlpSandbox.mockResolvedValue({ stop });
+    getJob.mockResolvedValue({ id: 'job-1', status: 'queued' });
+    downloadMedia.mockRejectedValue(new Error('yt-dlp download failed: Video unavailable'));
+
+    await capturedHandler(message, { deliveryCount: 1 });
+
+    expect(stop).toHaveBeenCalled();
   });
 
   it('marks the job as error with a generic message when processing fails', async () => {

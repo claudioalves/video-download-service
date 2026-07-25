@@ -26,13 +26,22 @@ const callbackHandler = handleCallback(async (message: VideoJobMessage) => {
 
   try {
     const sandbox = await createYtdlpSandbox();
-    const result = await downloadMedia(sandbox, {
-      url: message.url,
-      mediaType: message.mediaType,
-      formatId: message.formatId,
-      startSeconds: message.startSeconds,
-      endSeconds: message.endSeconds,
-    });
+    let result;
+    try {
+      result = await downloadMedia(sandbox, {
+        url: message.url,
+        mediaType: message.mediaType,
+        formatId: message.formatId,
+        startSeconds: message.startSeconds,
+        endSeconds: message.endSeconds,
+      });
+    } finally {
+      try {
+        await sandbox.stop();
+      } catch (stopError) {
+        console.error('failed to stop sandbox', stopError);
+      }
+    }
 
     const pathname = `jobs/${message.jobId}/output.${result.extension}`;
     await uploadPrivateFile(pathname, result.buffer, result.contentType);
