@@ -1868,7 +1868,7 @@ interface VideoJobMessage {
   formatId: string;
 }
 
-export const POST = handleCallback(async (message: VideoJobMessage) => {
+const callbackHandler = handleCallback(async (message: VideoJobMessage) => {
   const job = await getJob(message.jobId);
   if (!job || job.status === 'ready' || job.status === 'error') {
     return;
@@ -1900,7 +1900,13 @@ export const POST = handleCallback(async (message: VideoJobMessage) => {
     });
   }
 });
+
+export async function POST(request: Request) {
+  return callbackHandler(request);
+}
 ```
+
+**Note:** `handleCallback(...)` returns a function typed to accept `Request | { request: Request }` — exporting it directly as `POST` fails Next.js's App Router build-time type check (`ParamCheck<Request | NextRequest>`), a check `tsc --noEmit` does not catch (only `next build` does). Wrapping it in a real `async function POST(request: Request)` that calls the handler with the bare `request` avoids this.
 
 - [ ] **Step 4: Run test to verify it passes**
 
