@@ -43,4 +43,29 @@ describe('GET /api/cron/cleanup', () => {
     const body = await response.json();
     expect(body).toEqual({ cleaned: 0 });
   });
+
+  it('continues processing remaining jobs when one deletePrivateFile call rejects', async () => {
+    listExpiredJobs.mockResolvedValue([
+      { id: 'job-1', blobPathname: 'jobs/job-1/output.mp4' },
+      { id: 'job-2', blobPathname: 'jobs/job-2/output.mp3' },
+    ]);
+    deletePrivateFile.mockImplementation((pathname: string) => {
+      if (pathname === 'jobs/job-1/output.mp4') {
+        return Promise.reject(new Error('blob delete failed'));
+      }
+      return Promise.resolve(undefined);
+    });
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const response = await GET();
+    const body = await response.json();
+
+    expect(deletePrivateFile).toHaveBeenCalledWith('jobs/job-1/output.mp4');
+    expect(deletePrivateFile).toHaveBeenCalledWith('jobs/job-2/output.mp3');
+    expect(updateJobStatus).toHaveBeenCalledWith('job-2', 'expired', { blobPathname: null });
+    expect(updateJobStatus).not.toHaveBeenCalledWith('job-1', 'expired', { blobPathname: null });
+    expect(body).toEqual({ cleaned: 1 });
+
+    consoleErrorSpy.mockRestore();
+  });
 });
