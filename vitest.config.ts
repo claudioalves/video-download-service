@@ -6,8 +6,5 @@ export default defineConfig({
   test: {
     environment: 'node',
     globals: true,
-    env: {
-      DATABASE_URL: 'postgres://test:test@localhost:5432/test',
-    },
   },
 });

@@ -10,6 +10,10 @@ const { checkRateLimit, createYtdlpSandbox, getVideoMetadata, createJob, send } 
   };
 });
 
+vi.hoisted(() => {
+  process.env.DATABASE_URL = 'postgres://test:test@localhost:5432/test';
+});
+
 vi.mock('../../lib/rate-limit', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../lib/rate-limit')>();
   return { ...actual, checkRateLimit };
