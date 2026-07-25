@@ -4,8 +4,13 @@ import { getVideoMetadata } from '../../../lib/ytdlp';
 import { VIDEO_FORMATS, AUDIO_FORMATS } from '../../../lib/formats';
 
 export async function POST(request: Request) {
-  const body = await request.json();
-  const url: string = body.url ?? '';
+  let body: any;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: 'Requisição inválida.' }, { status: 400 });
+  }
+  const url: string = body?.url ?? '';
 
   const urlCheck = validateUrl(url);
   if (!urlCheck.valid) {

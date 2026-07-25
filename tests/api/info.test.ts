@@ -65,4 +65,17 @@ describe('POST /api/info', () => {
     const body = await response.json();
     expect(body.error).toBe('Não conseguimos reconhecer esse link.');
   });
+
+  it('returns 400 with a generic message for a malformed JSON body', async () => {
+    const request = new Request('https://example.com/api/info', {
+      method: 'POST',
+      body: 'not json',
+      headers: { 'content-type': 'application/json' },
+    });
+
+    const response = await POST(request);
+    expect(response.status).toBe(400);
+    const body = await response.json();
+    expect(body.error).toBe('Requisição inválida.');
+  });
 });
